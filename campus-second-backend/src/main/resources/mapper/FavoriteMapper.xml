@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.market.mapper.FavoriteMapper">
+
+    <select id="selectWithProductByUserId" resultMap="favoriteWithProduct">
+        SELECT f.id, f.user_id, f.product_id, f.created_at,
+               p.name AS p_name, p.price AS p_price, p.image AS p_image,
+               p.stock AS p_stock, p.status AS p_status, p.deleted_at AS p_deleted_at
+        FROM favorite f
+        LEFT JOIN product p ON f.product_id = p.id
+        WHERE f.user_id = #{userId}
+        ORDER BY f.created_at DESC
+    </select>
+
+    <resultMap id="favoriteWithProduct" type="com.campus.market.entity.Favorite">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="product_id" property="productId"/>
+        <result column="created_at" property="createdAt"/>
+        <association property="product" javaType="com.campus.market.entity.Product">
+            <id column="product_id" property="id"/>
+            <result column="p_name" property="name"/>
+            <result column="p_price" property="price"/>
+            <result column="p_image" property="image"/>
+            <result column="p_stock" property="stock"/>
+            <result column="p_status" property="status"/>
+            <result column="p_deleted_at" property="deletedAt"/>
+        </association>
+    </resultMap>
+
+</mapper>

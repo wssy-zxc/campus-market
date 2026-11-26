@@ -1,0 +1,174 @@
+:root {
+  /* warm brown palette - matches reference campus-market pages */
+  --color-primary-50: #faf5ee;
+  --color-primary-100: #f3ece2;
+  --color-primary-200: #e5d9c9;
+  --color-primary-300: #cdb99d;
+  --color-primary-400: #a8845c;
+  --color-primary-500: #8c6239;
+  --color-primary-600: #78502c;
+  --color-primary-700: #5f3f22;
+  --color-primary-800: #4a311a;
+  --color-primary-900: #3a2614;
+  --grad-primary: linear-gradient(135deg, #78502c 0%, #8c6239 100%);
+
+  /* price / highlight accent */
+  --color-price: #c0563c;
+
+  /* secondary colors */
+  --color-success-500: #5b8c4a;
+  --color-warning-500: #c9922f;
+  --color-error-500: #c0563c;
+  --color-info-500: #8d8377;
+
+  /* neutral */
+  --color-white: #ffffff;
+  --color-bg-body: #faf7f2;
+  --color-bg-card: #fffdfa;
+  --color-bg-input: #faf7f2;
+  --color-border-light: #eee7dd;
+  --color-border: #e3d9cc;
+  --color-border-dark: #cdb99d;
+  --color-text-primary: #3a332c;
+  --color-text-regular: #6d6155;
+  --color-text-secondary: #9c9184;
+  --color-text-placeholder: #b8ada0;
+
+  /* font */
+  --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 14px;
+  --font-size-md: 16px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+  --font-size-2xl: 24px;
+  --font-size-3xl: 28px;
+  --font-size-4xl: 32px;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* spacing */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-5: 20px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-10: 40px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+
+  /* radius */
+  --radius-sm: 4px;
+  --radius-base: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+
+  /* shadow */
+  --shadow-sm: 0 1px 2px rgba(92, 70, 48, 0.05);
+  --shadow-base: 0 1px 4px rgba(92, 70, 48, 0.06);
+  --shadow-md: 0 2px 10px rgba(92, 70, 48, 0.08);
+  --shadow-lg: 0 4px 16px rgba(92, 70, 48, 0.10);
+
+  /* border */
+  --border-thin: 1px solid var(--color-border);
+  --border-light: 1px solid var(--color-border-light);
+
+  /* motion */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* component sizes */
+  --btn-height-sm: 24px;
+  --btn-height-base: 32px;
+  --btn-height-lg: 40px;
+  --input-height-sm: 24px;
+  --input-height-base: 32px;
+  --input-height-lg: 40px;
+  --card-padding: 16px;
+  --card-radius: 12px;
+  --modal-radius: 12px;
+  --modal-padding: 24px;
+
+  /* keep Element Plus in sync with the brand color */
+  --el-color-primary: #8c6239;
+  --el-color-primary-light-3: #b8996f;
+  --el-color-primary-light-5: #cdb99d;
+  --el-color-primary-light-7: #e5d9c9;
+  --el-color-primary-light-8: #eee7dd;
+  --el-color-primary-light-9: #faf5ee;
+  --el-color-primary-dark-2: #78502c;
+  --el-color-success: #5b8c4a;
+  --el-color-warning: #c9922f;
+  --el-color-danger: #c0563c;
+  --el-color-error: #c0563c;
+  --el-color-info: #8d8377;
+  --el-text-color-primary: #3a332c;
+  --el-text-color-regular: #6d6155;
+  --el-text-color-secondary: #9c9184;
+  --el-text-color-placeholder: #b8ada0;
+  --el-border-color: #e3d9cc;
+  --el-border-color-light: #eee7dd;
+  --el-border-color-lighter: #eee7dd;
+  --el-fill-color: #f3ece2;
+  --el-fill-color-light: #faf5ee;
+  --el-fill-color-lighter: #faf7f2;
+  --el-bg-color: #fffdfa;
+  --el-bg-color-page: #faf7f2;
+  --el-border-radius-base: 8px;
+  --el-border-radius-small: 4px;
+}
+
+/* ====== base ====== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: 1.5;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+  color: var(--color-primary-500);
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+svg {
+  display: block;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary-400);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}

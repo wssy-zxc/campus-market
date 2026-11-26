@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.market.mapper.CartMapper">
+
+    <select id="selectWithProductByUserId" resultMap="cartWithProduct">
+        SELECT c.*, p.name AS p_name, p.price AS p_price, p.image AS p_image, p.stock AS p_stock,
+               p.status AS p_status, p.trade_place AS p_trade_place
+        FROM cart c
+        LEFT JOIN product p ON c.product_id = p.id
+        WHERE c.user_id = #{userId} AND p.deleted_at IS NULL
+        ORDER BY c.created_at DESC
+    </select>
+
+    <resultMap id="cartWithProduct" type="com.campus.market.entity.Cart">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="product_id" property="productId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <association property="product" javaType="com.campus.market.entity.Product">
+            <id column="product_id" property="id"/>
+            <result column="p_name" property="name"/>
+            <result column="p_price" property="price"/>
+            <result column="p_image" property="image"/>
+            <result column="p_stock" property="stock"/>
+            <result column="p_status" property="status"/>
+            <result column="p_trade_place" property="tradePlace"/>
+        </association>
+    </resultMap>
+
+    <select id="selectByUserIdAndProductId" resultType="com.campus.market.entity.Cart">
+        SELECT * FROM cart
+        WHERE user_id = #{userId} AND product_id = #{productId}
+        LIMIT 1
+    </select>
+
+</mapper>

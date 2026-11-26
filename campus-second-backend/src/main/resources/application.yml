@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 10MB
+  tomcat:
+    uri-encoding: UTF-8
+  datasource:
+    url: jdbc:mysql://localhost:3306/campus_market?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: 请填写你的 MySQL 密码
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# JWT 配置
+jwt:
+  secret: 请填写你的 JWT 密钥（建议使用至少 32 位随机字符串）
+  # valid for 7 days
+  expiration: 604800000
+
+# Upload storage path (relative to backend working dir)
+upload:
+  path: ${UPLOAD_PATH:./uploads}

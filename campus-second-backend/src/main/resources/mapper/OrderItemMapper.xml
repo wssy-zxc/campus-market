@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.market.mapper.OrderItemMapper">
+
+    <!-- ownerId 为 null 时统计全部商品（管理员视角） -->
+    <select id="selectTopProducts" resultType="com.campus.market.dto.response.TopProduct">
+        SELECT
+            oi.product_id AS productId,
+            oi.product_name AS productName,
+            oi.product_image AS productImage,
+            COUNT(*) AS totalSold
+        FROM order_item oi
+        INNER JOIN `order` o ON oi.order_id = o.id
+        LEFT JOIN product p ON p.id = oi.product_id
+        WHERE o.status != 4
+        <if test="ownerId != null">
+            AND p.owner_id = #{ownerId}
+        </if>
+        GROUP BY oi.product_id, oi.product_name, oi.product_image
+        ORDER BY totalSold DESC
+        LIMIT #{limit}
+    </select>
+
+    <insert id="insertBatch">
+        INSERT INTO order_item (order_id, product_id, product_name, product_image, price) VALUES
+        <foreach collection="list" item="item" separator=",">
+            (#{item.orderId}, #{item.productId}, #{item.productName}, #{item.productImage}, #{item.price})
+        </foreach>
+    </insert>
+
+</mapper>

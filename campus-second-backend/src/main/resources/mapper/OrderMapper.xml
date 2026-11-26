@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campus.market.mapper.OrderMapper">
+
+    <!--
+        学生的可见范围：只算「包含该学生发布的闲置」的订单。
+        ownerId 为 null 时整段不生效，也就是管理员看全部。
+        要求外层查询把 order 表起别名为 o。
+    -->
+    <sql id="ownerScope">
+        <if test="ownerId != null">
+            AND EXISTS (
+                SELECT 1 FROM order_item oi
+                INNER JOIN product p ON p.id = oi.product_id
+                WHERE oi.order_id = o.id AND p.owner_id = #{ownerId}
+            )
+        </if>
+    </sql>
+
+    <resultMap id="orderWithItems" type="com.campus.market.entity.Order">
+        <id column="id" property="id"/>
+        <result column="order_no" property="orderNo"/>
+        <result column="user_id" property="userId"/>
+        <result column="total_amount" property="totalAmount"/>
+        <result column="status" property="status"/>
+        <result column="contact" property="contact"/>
+        <result column="remark" property="remark"/>
+        <result column="ship_time" property="shipTime"/>
+        <result column="settle_status" property="settleStatus"/>
+        <result column="settle_time" property="settleTime"/>
+        <result column="settle_note" property="settleNote"/>
+        <result column="dispute_status" property="disputeStatus"/>
+        <result column="dispute_note" property="disputeNote"/>
+        <result column="dispute_at" property="disputeAt"/>
+        <result column="pay_method" property="payMethod"/>
+        <result column="pay_time" property="payTime"/>
+        <result column="refund_status" property="refundStatus"/>
+        <result column="refund_type" property="refundType"/>
+        <result column="refund_reason" property="refundReason"/>
+        <result column="refund_note" property="refundNote"/>
+        <result column="refund_at" property="refundAt"/>
+        <result column="close_note" property="closeNote"/>
+        <result column="auto_confirm_at" property="autoConfirmAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <collection property="items" ofType="com.campus.market.entity.OrderItem">
+            <id column="item_id" property="id"/>
+            <result column="item_order_id" property="orderId"/>
+            <result column="item_product_id" property="productId"/>
+            <result column="item_product_name" property="productName"/>
+            <result column="item_product_image" property="productImage"/>
+            <result column="item_price" property="price"/>
+        </collection>
+    </resultMap>
+
+    <select id="selectWithItemsById" resultMap="orderWithItems">
+        SELECT o.*,
+               oi.id AS item_id, oi.order_id AS item_order_id, oi.product_id AS item_product_id,
+               oi.product_name AS item_product_name, oi.product_image AS item_product_image,
+               oi.price AS item_price
+        FROM `order` o
+        LEFT JOIN order_item oi ON o.id = oi.order_id
+        WHERE o.id = #{id}
+        ORDER BY oi.id ASC
+    </select>
+
+    <!-- 买家：只查自己的订单 -->
+    <select id="selectByUserId" resultType="com.campus.market.entity.Order">
+        SELECT * FROM `order`
+        WHERE user_id = #{userId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countByUserId" resultType="long">
+        SELECT COUNT(*) FROM `order`
+        WHERE user_id = #{userId}
+        <if test="status != null">
+            AND status = #{status}
+        </if>
+    </select>
+
+    <!-- 管理端：管理员查全部，学生查含自己闲置的订单 -->
+    <select id="selectAll" resultType="com.campus.market.entity.Order">
+        SELECT o.* FROM `order` o
+        WHERE 1 = 1
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        <if test="orderNo != null and orderNo != ''">
+            AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+        </if>
+        <!-- settleScope：0 只看钱还在平台的，1 只看已放款的 -->
+        <if test="settleScope != null">
+            AND o.settle_status = #{settleScope}
+        </if>
+        <include refid="ownerScope"/>
+        ORDER BY o.created_at DESC
+        LIMIT #{offset}, #{size}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM `order` o
+        WHERE 1 = 1
+        <if test="status != null">
+            AND o.status = #{status}
+        </if>
+        <if test="orderNo != null and orderNo != ''">
+            AND o.order_no LIKE CONCAT('%', #{orderNo}, '%')
+        </if>
+        <if test="settleScope != null">
+            AND o.settle_status = #{settleScope}
+        </if>
+        <include refid="ownerScope"/>
+    </select>
+
+    <!-- 买家累计消费：只算付过款的（1 待交付 / 2 已交付 / 3 已完成） -->
+    <select id="sumPaidAmountByUserId" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(total_amount), 0) FROM `order`
+        WHERE user_id = #{userId} AND status IN (1, 2, 3)
+    </select>
+
+    <!-- 买家是否购买过某商品（已完成订单且含该商品），用于评价前校验 -->
+    <select id="countPurchased" resultType="int">
+        SELECT COUNT(*) FROM `order` o
+        INNER JOIN order_item oi ON oi.order_id = o.id
+        WHERE o.user_id = #{userId}
+          AND oi.product_id = #{productId}
+          AND o.status = 3
+    </select>
+
+    <!-- 累计交易额。ownerId 为 null 是全平台（管理员），否则只算含该学生闲置的订单 -->
+    <select id="sumPaidAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(o.total_amount), 0) FROM `order` o
+        WHERE o.status IN (1, 2, 3)
+        <include refid="ownerScope"/>
+    </select>
+
+    <!-- 纠纷统计：管理员看全平台，学生看自己的 -->
+    <select id="countDispute" resultType="long">
+        SELECT COUNT(*) FROM `order` o
+        WHERE o.dispute_status = #{disputeStatus}
+        <include refid="ownerScope"/>
+    </select>
+
+    <!-- 待处理的退款申请数 -->
+    <select id="countPendingRefund" resultType="long">
+        SELECT COUNT(*) FROM `order` o
+        WHERE o.refund_status = #{refundStatus}
+        <include refid="ownerScope"/>
+    </select>
+
+    <!-- 托管中的资金：买家已付款但还没放款的订单金额合计 -->
+    <select id="sumEscrowAmount" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(o.total_amount), 0) FROM `order` o
+        WHERE o.settle_status = 0 AND o.status IN (1, 2, 3)
+        <include refid="ownerScope"/>
+    </select>
+
+    <!-- 已完成但还没放款的订单数，管理员看到就知道有几笔要结算 -->
+    <select id="countPendingSettle" resultType="long">
+        SELECT COUNT(*) FROM `order` o
+        WHERE o.settle_status = 0 AND o.status = 3
+        <include refid="ownerScope"/>
+    </select>
+
+    <!-- 数据看板 -->
+    <select id="countTodayOrders" resultType="long">
+        SELECT COUNT(*) FROM `order` o
+        WHERE DATE(o.created_at) = CURDATE()
+        <include refid="ownerScope"/>
+    </select>
+
+    <select id="sumTodaySales" resultType="java.math.BigDecimal">
+        SELECT COALESCE(SUM(o.total_amount), 0) FROM `order` o
+        WHERE DATE(o.created_at) = CURDATE() AND o.status IN (1, 2, 3)
+        <include refid="ownerScope"/>
+    </select>
+
+    <select id="selectTrend" resultType="com.campus.market.dto.response.TrendItem">
+        SELECT
+            DATE_FORMAT(dates.date, '%Y-%m-%d') AS date,
+            COALESCE(COUNT(o.id), 0) AS orderCount,
+            COALESCE(SUM(o.total_amount), 0) AS salesAmount
+        FROM (
+            SELECT DATE_SUB(CURDATE(), INTERVAL seq DAY) AS date
+            FROM (
+                SELECT 0 AS seq UNION SELECT 1 UNION SELECT 2 UNION SELECT 3
+                UNION SELECT 4 UNION SELECT 5 UNION SELECT 6 UNION SELECT 7
+                UNION SELECT 8 UNION SELECT 9 UNION SELECT 10 UNION SELECT 11
+                UNION SELECT 12 UNION SELECT 13 UNION SELECT 14
+            ) nums
+            WHERE seq &lt; #{days}
+        ) dates
+        LEFT JOIN `order` o ON DATE(o.created_at) = dates.date AND o.status IN (1, 2, 3)
+        <include refid="ownerScope"/>
+        GROUP BY dates.date
+        ORDER BY dates.date ASC
+    </select>
+
+</mapper>
