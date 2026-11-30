@@ -1,0 +1,23 @@
+### IntelliJ IDEA ###
+.idea/
+*.iml
+*.iws
+*.ipr
+
+### VS Code ###
+/.vscode/
+
+### Logs ###
+logs/
+*.log
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Local workspace ###
+.workbuddy/
+
+### Local config and build output ###
+campus-second-backend/src/main/resources/application-local.yml
+campus-second-backend/target/
